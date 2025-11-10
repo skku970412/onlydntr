@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.so
+nohup*.log
+logs/
+work_dirs/
+data/
+*_cache/
+*.pth
+*.pkl
