@@ -4,7 +4,17 @@
 
 [실험 보고서 모음](https://github.com/skku970412/dntr_doligo_new) · [검출기 설정](mmdet-dntr/configs/aitod-dntr/aitod_DNTR_mask.py) · [평가 코드](mmdet-dntr/tools/test.py)
 
-## 준비할 파일
+## 1. 평가 모드를 고르는 기준
+
+| 목적 | 모드 | 주석 파일 처리 |
+| --- | --- | --- |
+| 설치와 모델 로딩만 확인 | `smoke` | 준비된 10장 주석 파일을 읽습니다. |
+| 같은 표본에서 여러 설정 비교 | `subset --limit N` | 전체 주석의 앞 N장을 추출하거나 이전에 만든 부분 집합을 재사용합니다. |
+| 전체 테스트 세트 평가 | `full` | 전체 테스트 주석을 사용합니다. |
+
+표본 수가 같더라도 주석 파일을 바꾸면 이미지 구성이 달라질 수 있습니다. 부분 집합을 재사용할 때는 원본이 바뀌었는지 확인하세요.
+
+## 2. 실행 전에 확인할 경로
 
 | 항목 | 기본 경로 또는 기준 |
 | --- | --- |
@@ -13,20 +23,25 @@
 | 체크포인트 | `mmdet-dntr/work_dirs/aitod_DNTR_mask/AI-TODv1_map_27.2.pth` |
 | LRP 평가 | [cocoapi-aitod](https://github.com/jwwangchn/cocoapi-aitod)와 환경 호환성을 확인합니다. LRP를 생략할 때는 `--no-lrp`를 사용합니다. |
 
-## 평가 순서
+## 3. 작은 표본부터 실행하기
 
-저장소 루트에서 [MMDetection 환경](mmdet-dntr/README.md)을 준비하고 데이터와 가중치 경로를 확인하세요. 처음에는 부분 평가로 표본을 직접 생성해 볼 수 있습니다.
+저장소 루트에서 [MMDetection 환경](mmdet-dntr/README.md)을 준비합니다. 다음 예시는 별도의 10장 주석이 없어도 시작할 수 있도록 `subset` 모드로 파일을 생성합니다.
 
 ```sh
 cd mmdet-dntr
 bash run.sh subset --limit 10 --tag check
 bash run.sh subset --limit 50 --tag final50
-bash run.sh full --tag full_eval
 ```
 
-`smoke` 모드는 10장용 주석 파일이 이미 있을 때 사용합니다. 각 실행은 `logs/` 아래에 시간과 태그가 붙은 디렉터리를 만들고 `run.log`와 `results.pkl`을 저장합니다.
+10장과 50장 결과를 모두 확인한 다음 전체 평가가 필요하면 같은 디렉터리에서 `bash run.sh full --tag full_eval`을 실행합니다.
 
-## 원 논문의 비교 자료
+## 4. 결과를 대조하는 방법
+
+실행 시각과 태그가 붙은 `logs/` 하위 폴더에서 `run.log`의 주석 경로와 표본 수부터 확인합니다. `results.pkl`은 이미지별 검출 결과입니다. 전체 mAP와 클래스별 지표를 비교할 때는 사용한 체크포인트, 표본과 LRP 옵션을 기록합니다.
+
+[50장 실행 예시](https://github.com/skku970412/dntr_doligo_new/blob/main/reports/aitod_subset50_final50.md)에서는 AP와 LRP를 함께 확인할 수 있습니다.
+
+## 5. 원 논문의 비교 자료
 
 아래 표는 [DNTR 원본 구현](https://github.com/hoiliu-0801/DNTR)에 수록된 수치입니다. 이 저장소에서 실행한 평가와 구분해 보세요.
 
